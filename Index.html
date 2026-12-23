@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FocusFlow | Productivity</title>
+
+<style>
+:root {
+  --bg: #090d18;
+  --panel: #121a2b;
+  --panel2: #1a2539;
+  --text: #edf2ff;
+  --muted: #8794ad;
+  --accent: #8b7cff;
+  --green: #4de0a3;
+  --border: #28344a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  padding: 25px 16px;
+}
+
+main {
+  max-width: 760px;
+  margin: auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.logo span { color: var(--accent); }
+
+.tag {
+  background: #202943;
+  color: #b5aaff;
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+h1 {
+  font-size: 30px;
+  margin-bottom: 5px;
+}
+
+.subtitle { color: var(--muted); }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  margin: 20px 0;
+}
+
+h2 {
+  font-size: 17px;
+  margin-top: 0;
+}
+
+.timer {
+  text-align: center;
+  padding: 30px 0;
+}
+
+.time {
+  font-size: clamp(54px, 15vw, 78px);
+  font-weight: 800;
+  letter-spacing: -4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-label {
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+
+button {
+  border: none;
+  background: var(--accent);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+}
+
+button.delete {
+  color: #ff8c9b;
+  background: transparent;
+  padding: 8px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.modes {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.modes button {
+  font-size: 12px;
+  padding: 9px 12px;
+}
+
+.modes button.active {
+  background: #5145a8;
+}
+
+input {
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px;
+  min-width: 0;
+  width: 100%;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--accent);
+}
+
+.add-form {
+  display: flex;
+  gap: 10px;
+}
+
+.add-form button { flex-shrink: 0; }
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.progress {
+  height: 8px;
+  background: var(--panel2);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--green);
+  transition: width .25s;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.task:last-child { border-bottom: none; }
+
+.task input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+}
+
+.task span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.task.done span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 25px 0;
+}
+
+footer {
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+  padding: 20px;
+}
+
+@media (max-width: 420px) {
+  .card { padding: 17px; }
+  h1 { font-size: 26px; }
+  .add-form button { padding: 12px; }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+  <div class="logo">Focus<span>Flow.</span></div>
+  <div class="tag">YOUR WORKSPACE</div>
+</header>
+
+<h1>Stay focused.</h1>
+<p class="subtitle">One task at a time. Make today count.</p>
+
+<section class="card">
+  <h2>Focus timer</h2>
+
+  <div class="modes">
+    <button class="active" onclick="setMode(25,this)">Focus 25m</button>
+    <button class="secondary" onclick="setMode(5,this)">Short break</button>
+    <button class="secondary" onclick="setMode(15,this)">Long break</button>
+  </div>
+
+  <div class="timer">
+    <div class="timer-label" id="timerLabel">Ready to focus?</div>
+    <div class="time" id="time">25:00</div>
+  </div>
+
+  <div class="controls">
+    <button id="startBtn" onclick="toggleTimer()">Start session</button>
+    <button class="secondary" onclick="resetTimer()">Reset</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Daily progress</h2>
+  <div class="progress-info">
+    <span id="progressText">0 of 0 completed</span>
+    <span id="progressPercent">0%</span>
+  </div>
+  <div class="progress">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>My tasks</h2>
+
+  <form class="add-form" id="taskForm">
+    <input id="taskInput" placeholder="What needs to get done?" maxlength="150" required>
+    <button type="submit">+ Add</button>
+  </form>
+
+  <div id="taskList"></div>
+</section>
+
+<footer>
+  FocusFlow v1.0 · Built for better productivity
+</footer>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let tasks = [];
+let seconds = 25 * 60;
+let running = false;
+let interval = null;
+let mode = 25;
+
+try {
+  tasks = JSON.parse(localStorage.getItem("focusflow_tasks")) || [];
+} catch {
+  tasks = [];
+}
+
+function saveTasks() {
+  localStorage.setItem("focusflow_tasks", JSON.stringify(tasks));
+}
+
+function renderTasks() {
+  const list = $("taskList");
+  list.innerHTML = "";
+
+  if (tasks.length === 0) {
+    list.innerHTML = '<div class="empty">No tasks yet. Add one above.</div>';
+  }
+
+  tasks.forEach(task => {
+    const row = document.createElement("div");
+    row.className = "task" + (task.done ? " done" : "");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = task.done;
+    checkbox.setAttribute("aria-label", "Complete task");
+
+    checkbox.onchange = () => {
+      task.done = checkbox.checked;
+      saveTasks();
+      renderTasks();
+    };
+
+    const label = document.createElement("span");
+    label.textContent = task.text;
+
+    const del = document.createElement("button");
+    del.className = "delete";
+    del.textContent = "✕";
+    del.setAttribute("aria-label", "Delete task");
+
+    del.onclick = () => {
+      tasks = tasks.filter(t => t.id !== task.id);
+      saveTasks();
+      renderTasks();
+    };
+
+    row.append(checkbox, label, del);
+    list.appendChild(row);
+  });
+
+  const completed = tasks.filter(t => t.done).length;
+  const percent = tasks.length
+    ? Math.round(completed / tasks.length * 100)
+    : 0;
+
+  $("progressText").textContent =
+    `${completed} of ${tasks.length} completed`;
+
+  $("progressPercent").textContent = percent + "%";
+  $("progressFill").style.width = percent + "%";
+}
+
+$("taskForm").onsubmit = e => {
+  e.preventDefault();
+
+  const text = $("taskInput").value.trim();
+  if (!text) return;
+
+  tasks.push({
+    id: Date.now(),
+    text,
+    done: false
+  });
+
+  saveTasks();
+  renderTasks();
+  $("taskInput").value = "";
+};
+
+function updateTime() {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+
+  $("time").textContent =
+    String(m).padStart(2, "0") + ":" +
+    String(s).padStart(2, "0");
+
+  document.title = $("time").textContent + " | FocusFlow";
+}
+
+function setMode(minutes, button) {
+  stopTimer();
+  mode = minutes;
+  seconds = minutes * 60;
+
+  document.querySelectorAll(".modes button")
+    .forEach(b => b.classList.remove("active"));
+
+  button.classList.add("active");
+
+  $("timerLabel").textContent =
+    minutes === 25 ? "Ready to focus?" : "Time to recharge.";
+
+  updateTime();
+}
+
+function toggleTimer() {
+  if (running) {
+    stopTimer();
+    return;
+  }
+
+  running = true;
+  $("startBtn").textContent = "Pause";
+
+  interval = setInterval(() => {
+    seconds--;
+
+    if (seconds <= 0) {
+      seconds = 0;
+      stopTimer();
+      $("timerLabel").textContent = "Session complete!";
+      $("startBtn").textContent = "Start session";
+      alert("Session complete! Great work.");
+    }
+
+    updateTime();
+  }, 1000);
+}
+
+function stopTimer() {
+  running = false;
+  clearInterval(interval);
+  interval = null;
+  $("startBtn").textContent = "Start session";
+}
+
+function resetTimer() {
+  stopTimer();
+  seconds = mode * 60;
+  updateTime();
+}
+
+renderTasks();
+updateTime();
+</script>
+
+</body>
+</html>
